@@ -1,0 +1,337 @@
+# OptionsBot Configuration Example
+# Copy this file to config.yaml and customize for your setup
+
+# Application Settings
+app:
+  name: "OptionsBot"
+  version: "1.0.0"
+  debug: false
+  log_level: "INFO"
+  timezone: "UTC"
+
+# Trading Configuration
+trading:
+  # Basic trading settings
+  enabled: true
+  paper_trading: true  # Set to false for live trading
+  default_trade_amount: 10.0
+  max_daily_trades: 50
+  max_concurrent_trades: 5
+  min_signal_strength: 0.7
+  
+  # Trading hours (UTC)
+  trading_hours:
+    start: "08:00"
+    end: "18:00"
+    timezone: "UTC"
+  
+  # Supported symbols
+  symbols:
+    - "EURUSD"
+    - "GBPUSD"
+    - "USDJPY"
+    - "AUDUSD"
+    - "USDCAD"
+    - "NZDUSD"
+    - "EURGBP"
+    - "EURJPY"
+  
+  # Timeframes for analysis
+  timeframes:
+    - "1m"
+    - "5m"
+    - "15m"
+    - "1h"
+    - "4h"
+    - "1d"
+
+# Risk Management
+risk_management:
+  # Position sizing
+  position_sizing_method: "fixed_amount"  # fixed_amount, percentage, kelly
+  max_risk_per_trade: 0.02  # 2% of balance
+  max_daily_loss: 0.10      # 10% of balance
+  max_drawdown: 0.20        # 20% maximum drawdown
+  
+  # Stop loss and take profit
+  use_stop_loss: true
+  stop_loss_pct: 0.05       # 5% stop loss
+  use_take_profit: true
+  take_profit_pct: 0.10     # 10% take profit
+  
+  # Risk controls
+  max_consecutive_losses: 5
+  cooling_off_period: 3600  # seconds
+  emergency_stop_loss: 0.25 # 25% emergency stop
+
+# Data Collection
+data:
+  # Data sources
+  primary_source: "binance"  # binance, alpha_vantage, yahoo
+  backup_sources:
+    - "alpha_vantage"
+    - "yahoo"
+  
+  # Data settings
+  lookback_days: 30
+  update_interval: 60  # seconds
+  cache_duration: 300  # seconds
+  
+  # Data quality
+  min_data_points: 100
+  max_missing_data_pct: 0.05
+  outlier_detection: true
+
+# Technical Indicators
+indicators:
+  # Moving averages
+  sma_periods: [10, 20, 50, 200]
+  ema_periods: [12, 26, 50]
+  
+  # Oscillators
+  rsi:
+    period: 14
+    oversold: 30
+    overbought: 70
+  
+  macd:
+    fast_period: 12
+    slow_period: 26
+    signal_period: 9
+  
+  stochastic:
+    k_period: 14
+    d_period: 3
+    oversold: 20
+    overbought: 80
+  
+  # Bollinger Bands
+  bollinger:
+    period: 20
+    std_dev: 2
+  
+  # Additional indicators
+  atr_period: 14
+  adx_period: 14
+  cci_period: 20
+  williams_r_period: 14
+
+# Machine Learning Models
+models:
+  # Model training
+  retrain_interval: 24  # hours
+  validation_split: 0.2
+  test_split: 0.1
+  
+  # LSTM settings
+  lstm:
+    enabled: true
+    sequence_length: 60
+    hidden_units: 50
+    dropout: 0.2
+    epochs: 100
+    batch_size: 32
+  
+  # Random Forest settings
+  random_forest:
+    enabled: true
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+  
+  # Gradient Boosting settings
+  gradient_boosting:
+    enabled: true
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 6
+    subsample: 0.8
+  
+  # Feature engineering
+  features:
+    price_features: true
+    technical_indicators: true
+    volume_features: true
+    time_features: true
+    lag_features: [1, 2, 3, 5, 10]
+
+# Signal Generation
+signals:
+  # Signal combination
+  combination_method: "weighted_average"  # weighted_average, voting, stacking
+  
+  # Model weights
+  model_weights:
+    lstm: 0.4
+    random_forest: 0.3
+    gradient_boosting: 0.3
+  
+  # Signal filtering
+  min_confidence: 0.6
+  max_signals_per_hour: 10
+  signal_cooldown: 300  # seconds
+  
+  # Signal validation
+  validate_signals: true
+  validation_lookback: 100
+  min_validation_accuracy: 0.55
+
+# Backtesting
+backtesting:
+  # Default settings
+  initial_balance: 10000
+  commission: 0.0
+  slippage: 0.001
+  
+  # Performance metrics
+  benchmark_symbol: "SPY"
+  risk_free_rate: 0.02
+  
+  # Optimization
+  optimization_metric: "sharpe_ratio"
+  optimization_method: "grid_search"
+  cross_validation_folds: 5
+
+# Telegram Bot
+telegram:
+  enabled: true
+  # bot_token: "YOUR_BOT_TOKEN_HERE"  # Set in environment variable
+  
+  # Notifications
+  notifications:
+    trade_opened: true
+    trade_closed: true
+    signal_generated: true
+    daily_summary: true
+    risk_alerts: true
+  
+  # Commands
+  admin_users: []  # List of admin user IDs
+  max_message_length: 4096
+  
+  # Update intervals
+  status_update_interval: 3600  # seconds
+  performance_update_interval: 86400  # seconds
+
+# API Configuration
+api:
+  # Pocket Option
+  pocket_option:
+    # email: "YOUR_EMAIL"  # Set in environment variable
+    # password: "YOUR_PASSWORD"  # Set in environment variable
+    demo_account: true
+    connection_timeout: 30
+    max_retries: 3
+  
+  # Data providers
+  binance:
+    # api_key: "YOUR_API_KEY"  # Set in environment variable
+    # secret_key: "YOUR_SECRET_KEY"  # Set in environment variable
+    testnet: true
+  
+  alpha_vantage:
+    # api_key: "YOUR_API_KEY"  # Set in environment variable
+    requests_per_minute: 5
+  
+  # Rate limiting
+  rate_limits:
+    default: 60  # requests per minute
+    data_collection: 30
+    trading: 10
+
+# Database
+database:
+  # Redis for caching
+  redis:
+    url: "redis://localhost:6379/0"
+    max_connections: 10
+    socket_timeout: 5
+  
+  # SQLite for persistent storage
+  sqlite:
+    path: "data/optionsbot.db"
+    backup_interval: 3600  # seconds
+    max_backups: 7
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File logging
+  file:
+    enabled: true
+    path: "logs/optionsbot.log"
+    max_size: "10MB"
+    backup_count: 5
+    rotation: "time"  # time or size
+  
+  # Console logging
+  console:
+    enabled: true
+    level: "INFO"
+  
+  # Specific loggers
+  loggers:
+    trading: "INFO"
+    models: "INFO"
+    data: "WARNING"
+    api: "WARNING"
+
+# Monitoring
+monitoring:
+  # Health checks
+  health_check:
+    enabled: true
+    interval: 60  # seconds
+    timeout: 10
+  
+  # Metrics
+  metrics:
+    enabled: true
+    port: 8080
+    path: "/metrics"
+  
+  # Alerts
+  alerts:
+    enabled: true
+    max_drawdown_alert: 0.15
+    daily_loss_alert: 0.08
+    consecutive_losses_alert: 3
+    
+  # Performance tracking
+  performance:
+    track_trades: true
+    track_signals: true
+    track_models: true
+    retention_days: 90
+
+# Security
+security:
+  # API security
+  api_key_rotation: 86400  # seconds
+  max_login_attempts: 3
+  lockout_duration: 3600  # seconds
+  
+  # Data encryption
+  encrypt_sensitive_data: true
+  encryption_key_rotation: 604800  # seconds
+  
+  # Audit logging
+  audit_log: true
+  audit_retention_days: 365
+
+# Development
+development:
+  # Debug settings
+  debug_mode: false
+  verbose_logging: false
+  
+  # Testing
+  mock_trading: false
+  mock_data: false
+  
+  # Profiling
+  enable_profiling: false
+  profile_output: "profiles/"

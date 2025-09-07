@@ -1,0 +1,1535 @@
+---
+title: OptionsBot - AI-Powered Trading Bot Documentation
+description: Comprehensive documentation for the OptionsBot AI-powered binary options trading system
+date: 2025-09-07
+tags: [trading, ai, machine-learning, binary-options, telegram-bot, backtesting]
+---
+
+# OptionsBot Documentation
+
+<div className="hero">
+  <h1>🤖 OptionsBot</h1>
+  <p className="lead">AI-Powered Binary Options Trading Bot with Advanced Analytics</p>
+  <div className="badges">
+    <img src="https://img.shields.io/badge/python-3.11+-blue.svg" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" />
+    <img src="https://img.shields.io/badge/docker-ready-blue.svg" alt="Docker Ready" />
+    <img src="https://img.shields.io/badge/AI-Powered-green.svg" alt="AI Powered" />
+  </div>
+</div>
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Core Components](#core-components)
+- [API Reference](#api-reference)
+- [Usage Examples](#usage-examples)
+- [Deployment](#deployment)
+- [Performance & Analytics](#performance--analytics)
+- [Security](#security)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+
+## Overview
+
+OptionsBot is a sophisticated AI-powered trading system designed for binary options trading. It combines machine learning models, technical analysis, and risk management to provide automated trading capabilities with comprehensive backtesting and performance analytics.
+
+### Key Features
+
+- **🧠 AI-Powered Predictions**: LSTM, Random Forest, and Gradient Boosting models
+- **📊 Technical Analysis**: 20+ technical indicators with pattern recognition
+- **🎯 Signal Generation**: Advanced signal scoring and filtering system
+- **⚠️ Risk Management**: Professional-grade position sizing and risk controls
+- **📱 Telegram Integration**: Interactive bot interface with real-time notifications
+- **🔬 Backtesting**: Comprehensive strategy validation with 50+ performance metrics
+- **🐳 Docker Ready**: Complete containerization for easy deployment
+- **📈 Live Trading**: Pocket Option API integration for real-time trading
+
+### System Requirements
+
+- Python 3.11 or higher
+- 4GB RAM minimum (8GB recommended)
+- 10GB disk space
+- Stable internet connection
+- Docker (optional, for containerized deployment)
+
+## Architecture
+
+### System Overview
+
+```mermaid
+graph TB
+    A[Market Data Sources] --> B[Data Pipeline]
+    B --> C[Technical Indicators]
+    B --> D[Feature Engineering]
+    C --> E[Signal Generation]
+    D --> F[ML Models]
+    F --> E
+    E --> G[Risk Management]
+    G --> H[Trade Execution]
+    H --> I[Performance Tracking]
+    J[Telegram Bot] --> K[User Interface]
+    K --> G
+    I --> L[Analytics & Reporting]
+    L --> M[Backtesting Engine]
+```
+
+### Core Components
+
+#### 1. Data Pipeline (`src/data/`)
+- **Market Data Collection**: Real-time data from multiple sources
+- **Data Processing**: Cleaning, validation, and normalization
+- **Storage**: Efficient caching and persistence
+
+#### 2. Machine Learning (`src/models/`)
+- **LSTM Neural Network**: Deep learning for time series prediction
+- **Random Forest**: Ensemble learning for robust predictions
+- **Gradient Boosting**: Advanced boosting for high accuracy
+- **Feature Engineering**: Automated feature extraction and selection
+
+#### 3. Signal Generation (`src/signals/`)
+- **Signal Aggregator**: Combines multiple model predictions
+- **Signal Validator**: Real-time validation and quality control
+- **Confidence Scoring**: Advanced scoring algorithms
+
+#### 4. Trading Engine (`src/trading/`)
+- **Pocket Option API**: Live trading integration
+- **Trade Manager**: Position and order management
+- **Risk Controls**: Real-time risk monitoring
+
+#### 5. Backtesting (`src/backtesting/`)
+- **Backtest Engine**: Historical strategy simulation
+- **Performance Analyzer**: Comprehensive metrics calculation
+- **Strategy Tester**: Parameter optimization
+
+## Installation
+
+### Prerequisites
+
+```bash
+# Install TA-Lib (Technical Analysis Library)
+# On Ubuntu/Debian:
+sudo apt-get install libta-lib-dev
+
+# On macOS:
+brew install ta-lib
+
+# On Windows:
+# Download from: http://prdownloads.sourceforge.net/ta-lib/ta-lib-0.4.0-msvc.zip
+```
+
+### Local Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/OptionsBot.git
+cd OptionsBot
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Set up configuration
+cp config/config.example.yaml config/config.yaml
+# Edit config/config.yaml with your settings
+```
+
+### Docker Installation
+
+```bash
+# Quick start with Docker Compose
+docker-compose up -d
+
+# View logs
+docker-compose logs -f optionsbot
+
+# Stop services
+docker-compose down
+```
+
+## Configuration
+
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+# API Keys
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+POCKET_OPTION_EMAIL=your_email
+POCKET_OPTION_PASSWORD=your_password
+
+# Data Sources
+ALPHA_VANTAGE_API_KEY=your_alpha_vantage_key
+BINANCE_API_KEY=your_binance_key
+BINANCE_SECRET_KEY=your_binance_secret
+
+# Database
+REDIS_URL=redis://localhost:6379/0
+
+# Logging
+LOG_LEVEL=INFO
+LOG_FILE=logs/optionsbot.log
+```
+
+### Configuration File Structure
+
+The main configuration is stored in `config/config.yaml`:
+
+```yaml
+# Trading Configuration
+trading:
+  enabled: true
+  paper_trading: true
+  default_trade_amount: 10.0
+  max_daily_trades: 50
+  symbols: ["EURUSD", "GBPUSD", "USDJPY"]
+
+# Risk Management
+risk_management:
+  max_risk_per_trade: 0.02  # 2%
+  max_daily_loss: 0.10      # 10%
+  max_drawdown: 0.20        # 20%
+
+# Machine Learning Models
+models:
+  retrain_interval: 24  # hours
+  lstm:
+    enabled: true
+    sequence_length: 60
+    hidden_units: 50
+  random_forest:
+    enabled: true
+    n_estimators: 100
+```
+
+## Core Components
+
+### Data Pipeline
+
+#### Market Data Collection
+
+```python
+from src.data import MarketDataCollector
+
+# Initialize data collector
+collector = MarketDataCollector()
+
+# Collect real-time data
+data = collector.get_realtime_data(
+    symbol="EURUSD",
+    timeframe="1m",
+    limit=1000
+)
+
+# Get historical data
+historical = collector.get_historical_data(
+    symbol="EURUSD",
+    timeframe="1h",
+    start_date="2023-01-01",
+    end_date="2023-12-31"
+)
+```
+
+#### Data Processing
+
+```python
+from src.data import DataProcessor
+
+# Initialize processor
+processor = DataProcessor()
+
+# Clean and validate data
+cleaned_data = processor.clean_data(raw_data)
+
+# Add technical indicators
+processed_data = processor.add_indicators(cleaned_data)
+
+# Feature engineering
+features = processor.engineer_features(processed_data)
+```
+
+### Machine Learning Models
+
+#### LSTM Model
+
+```python
+from src.models import LSTMModel
+
+# Initialize LSTM model
+lstm = LSTMModel(
+    sequence_length=60,
+    hidden_units=50,
+    dropout=0.2
+)
+
+# Train the model
+lstm.train(X_train, y_train, epochs=100, batch_size=32)
+
+# Make predictions
+predictions = lstm.predict(X_test)
+
+# Evaluate performance
+metrics = lstm.evaluate(X_test, y_test)
+print(f"Accuracy: {metrics['accuracy']:.3f}")
+print(f"Precision: {metrics['precision']:.3f}")
+print(f"Recall: {metrics['recall']:.3f}")
+```
+
+#### Random Forest Model
+
+```python
+from src.models import RandomForestModel
+
+# Initialize Random Forest
+rf = RandomForestModel(
+    n_estimators=100,
+    max_depth=10,
+    min_samples_split=5
+)
+
+# Train and predict
+rf.train(X_train, y_train)
+predictions = rf.predict(X_test)
+
+# Feature importance
+importance = rf.get_feature_importance()
+print("Top 10 Features:")
+for feature, score in importance[:10]:
+    print(f"{feature}: {score:.3f}")
+```
+
+### Signal Generation
+
+#### Signal Aggregator
+
+```python
+from src.signals import SignalAggregator
+
+# Initialize aggregator
+aggregator = SignalAggregator(
+    model_weights={
+        'lstm': 0.4,
+        'random_forest': 0.3,
+        'gradient_boosting': 0.3
+    }
+)
+
+# Generate signals
+signal = aggregator.generate_signal(
+    symbol="EURUSD",
+    timeframe="5m",
+    data=market_data
+)
+
+print(f"Signal: {signal.direction}")
+print(f"Confidence: {signal.confidence:.3f}")
+print(f"Entry Price: {signal.entry_price}")
+print(f"Expiry: {signal.expiry_time}")
+```
+
+#### Signal Validation
+
+```python
+from src.signals import SignalValidator
+
+# Initialize validator
+validator = SignalValidator(
+    min_confidence=0.6,
+    validation_lookback=100
+)
+
+# Validate signal
+is_valid = validator.validate_signal(signal, historical_data)
+
+if is_valid:
+    print("Signal passed validation")
+    # Proceed with trade execution
+else:
+    print("Signal failed validation")
+    # Skip this signal
+```
+
+### Trading Engine
+
+#### Trade Execution
+
+```python
+from src.trading import TradeManager
+
+# Initialize trade manager
+trade_manager = TradeManager(
+    api_config=pocket_option_config,
+    risk_manager=risk_manager
+)
+
+# Execute trade
+trade_result = trade_manager.execute_signal(
+    signal=signal,
+    amount=10.0,
+    trade_type="binary"
+)
+
+if trade_result.success:
+    print(f"Trade executed: {trade_result.trade_id}")
+    print(f"Entry price: {trade_result.entry_price}")
+else:
+    print(f"Trade failed: {trade_result.error_message}")
+```
+
+#### Risk Management
+
+```python
+from src.utils import RiskManager
+
+# Initialize risk manager
+risk_manager = RiskManager(
+    max_risk_per_trade=0.02,
+    max_daily_loss=0.10,
+    max_drawdown=0.20
+)
+
+# Check if trade is allowed
+can_trade = risk_manager.can_place_trade(
+    account_balance=1000.0,
+    trade_amount=10.0,
+    current_drawdown=0.05
+)
+
+if can_trade:
+    # Calculate position size
+    position_size = risk_manager.calculate_position_size(
+        account_balance=1000.0,
+        risk_per_trade=0.02,
+        signal_confidence=0.75
+    )
+    print(f"Recommended position size: ${position_size:.2f}")
+```
+
+### Backtesting
+
+#### Running Backtests
+
+```python
+from src.backtesting import BacktestEngine
+from datetime import datetime
+
+# Initialize backtest engine
+engine = BacktestEngine(
+    initial_balance=10000,
+    commission=0.0,
+    start_date=datetime(2023, 1, 1),
+    end_date=datetime(2023, 12, 31)
+)
+
+# Run backtest
+result = engine.run_backtest(
+    strategy=my_strategy,
+    data=historical_data
+)
+
+# Print results
+print(f"Total Return: {result.metrics.total_return:.2%}")
+print(f"Sharpe Ratio: {result.metrics.sharpe_ratio:.2f}")
+print(f"Max Drawdown: {result.metrics.max_drawdown:.2%}")
+print(f"Win Rate: {result.metrics.win_rate:.2%}")
+print(f"Total Trades: {result.total_trades}")
+```
+
+#### Strategy Optimization
+
+```python
+from src.backtesting import StrategyTester
+
+# Define parameter ranges
+parameter_ranges = {
+    'rsi_period': [10, 14, 20],
+    'rsi_oversold': [20, 25, 30],
+    'rsi_overbought': [70, 75, 80],
+    'signal_threshold': [0.6, 0.7, 0.8]
+}
+
+# Run optimization
+tester = StrategyTester()
+results = tester.optimize_parameters(
+    strategy_class=MyStrategy,
+    data=historical_data,
+    parameter_ranges=parameter_ranges,
+    optimization_metric='sharpe_ratio',
+    cv_folds=5
+)
+
+# Best parameters
+best_params = results.best_parameters
+print(f"Best Sharpe Ratio: {results.best_score:.3f}")
+print(f"Best Parameters: {best_params}")
+```
+
+## API Reference
+
+### REST API Endpoints
+
+#### Authentication
+
+All API requests require authentication using API keys:
+
+```bash
+curl -H "Authorization: Bearer YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
+     https://api.optionsbot.com/v1/status
+```
+
+#### Status Endpoints
+
+**GET /api/v1/status**
+
+Get current bot status and health information.
+
+```json
+{
+  "status": "running",
+  "uptime": 3600,
+  "version": "1.0.0",
+  "trading_enabled": true,
+  "models_loaded": true,
+  "last_signal": "2024-01-15T10:30:00Z"
+}
+```
+
+**GET /api/v1/health**
+
+Health check endpoint for monitoring.
+
+```json
+{
+  "healthy": true,
+  "checks": {
+    "database": "ok",
+    "models": "ok",
+    "api_connections": "ok",
+    "memory_usage": "ok"
+  }
+}
+```
+
+#### Account Endpoints
+
+**GET /api/v1/balance**
+
+Get current account balance and equity.
+
+```json
+{
+  "balance": 1000.00,
+  "equity": 1050.00,
+  "margin": 50.00,
+  "free_margin": 950.00,
+  "currency": "USD",
+  "last_updated": "2024-01-15T10:30:00Z"
+}
+```
+
+#### Trading Endpoints
+
+**GET /api/v1/trades**
+
+Get trade history with optional filters.
+
+Query Parameters:
+- `limit`: Number of trades to return (default: 100)
+- `offset`: Pagination offset (default: 0)
+- `symbol`: Filter by symbol
+- `status`: Filter by status (open, closed, cancelled)
+- `start_date`: Start date filter (ISO 8601)
+- `end_date`: End date filter (ISO 8601)
+
+```json
+{
+  "trades": [
+    {
+      "id": "trade_123",
+      "symbol": "EURUSD",
+      "direction": "call",
+      "amount": 10.00,
+      "entry_price": 1.0850,
+      "exit_price": 1.0865,
+      "pnl": 8.50,
+      "status": "closed",
+      "open_time": "2024-01-15T10:00:00Z",
+      "close_time": "2024-01-15T10:05:00Z",
+      "expiry_time": "2024-01-15T10:05:00Z"
+    }
+  ],
+  "total": 150,
+  "page": 1,
+  "pages": 2
+}
+```
+
+**POST /api/v1/trades**
+
+Place a new trade manually.
+
+```json
+{
+  "symbol": "EURUSD",
+  "direction": "call",
+  "amount": 10.00,
+  "expiry_minutes": 5,
+  "signal_confidence": 0.75
+}
+```
+
+Response:
+```json
+{
+  "success": true,
+  "trade_id": "trade_124",
+  "entry_price": 1.0850,
+  "message": "Trade placed successfully"
+}
+```
+
+#### Signal Endpoints
+
+**GET /api/v1/signals**
+
+Get recent trading signals.
+
+```json
+{
+  "signals": [
+    {
+      "id": "signal_456",
+      "symbol": "EURUSD",
+      "direction": "call",
+      "confidence": 0.78,
+      "entry_price": 1.0850,
+      "expiry_minutes": 5,
+      "generated_at": "2024-01-15T10:25:00Z",
+      "model_predictions": {
+        "lstm": 0.75,
+        "random_forest": 0.82,
+        "gradient_boosting": 0.76
+      },
+      "technical_indicators": {
+        "rsi": 65.5,
+        "macd_signal": "bullish",
+        "bollinger_position": "middle"
+      }
+    }
+  ]
+}
+```
+
+**POST /api/v1/signals/generate**
+
+Generate a new signal for a specific symbol.
+
+```json
+{
+  "symbol": "EURUSD",
+  "timeframe": "5m",
+  "force_generation": false
+}
+```
+
+#### Control Endpoints
+
+**POST /api/v1/trading/start**
+
+Start automated trading.
+
+```json
+{
+  "success": true,
+  "message": "Trading started",
+  "timestamp": "2024-01-15T10:30:00Z"
+}
+```
+
+**POST /api/v1/trading/stop**
+
+Stop automated trading.
+
+```json
+{
+  "success": true,
+  "message": "Trading stopped",
+  "timestamp": "2024-01-15T10:30:00Z"
+}
+```
+
+### WebSocket API
+
+#### Connection
+
+```javascript
+const ws = new WebSocket('wss://api.optionsbot.com/v1/ws');
+
+// Authentication
+ws.onopen = function() {
+    ws.send(JSON.stringify({
+        type: 'auth',
+        token: 'YOUR_API_KEY'
+    }));
+};
+```
+
+#### Event Types
+
+**signal_generated**
+
+New trading signal generated.
+
+```json
+{
+  "type": "signal_generated",
+  "data": {
+    "signal_id": "signal_456",
+    "symbol": "EURUSD",
+    "direction": "call",
+    "confidence": 0.78,
+    "timestamp": "2024-01-15T10:25:00Z"
+  }
+}
+```
+
+**trade_opened**
+
+New trade position opened.
+
+```json
+{
+  "type": "trade_opened",
+  "data": {
+    "trade_id": "trade_123",
+    "symbol": "EURUSD",
+    "direction": "call",
+    "amount": 10.00,
+    "entry_price": 1.0850,
+    "timestamp": "2024-01-15T10:00:00Z"
+  }
+}
+```
+
+**trade_closed**
+
+Trade position closed.
+
+```json
+{
+  "type": "trade_closed",
+  "data": {
+    "trade_id": "trade_123",
+    "exit_price": 1.0865,
+    "pnl": 8.50,
+    "result": "win",
+    "timestamp": "2024-01-15T10:05:00Z"
+  }
+}
+```
+
+**balance_updated**
+
+Account balance changed.
+
+```json
+{
+  "type": "balance_updated",
+  "data": {
+    "balance": 1008.50,
+    "equity": 1008.50,
+    "change": 8.50,
+    "timestamp": "2024-01-15T10:05:00Z"
+  }
+}
+```
+
+## Usage Examples
+
+### Basic Trading Bot
+
+```python
+#!/usr/bin/env python3
+
+import asyncio
+from src.config import load_config
+from src.data import MarketDataCollector
+from src.models import ModelManager
+from src.signals import SignalAggregator
+from src.trading import TradeManager
+from src.utils import RiskManager
+
+async def main():
+    # Load configuration
+    config = load_config('config/config.yaml')
+    
+    # Initialize components
+    data_collector = MarketDataCollector(config.data)
+    model_manager = ModelManager(config.models)
+    signal_aggregator = SignalAggregator(config.signals)
+    risk_manager = RiskManager(config.risk_management)
+    trade_manager = TradeManager(config.trading, risk_manager)
+    
+    # Load trained models
+    await model_manager.load_models()
+    
+    # Main trading loop
+    while True:
+        try:
+            # Collect market data
+            for symbol in config.trading.symbols:
+                data = await data_collector.get_realtime_data(
+                    symbol=symbol,
+                    timeframe='5m',
+                    limit=100
+                )
+                
+                # Generate signal
+                signal = await signal_aggregator.generate_signal(
+                    symbol=symbol,
+                    data=data,
+                    models=model_manager.models
+                )
+                
+                # Execute trade if signal is strong enough
+                if signal and signal.confidence >= config.signals.min_confidence:
+                    await trade_manager.execute_signal(signal)
+            
+            # Wait before next iteration
+            await asyncio.sleep(60)  # 1 minute
+            
+        except Exception as e:
+            print(f"Error in trading loop: {e}")
+            await asyncio.sleep(10)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+### Custom Strategy Development
+
+```python
+from src.backtesting import Strategy
+from src.indicators import TechnicalIndicators
+
+class RSIMACDStrategy(Strategy):
+    """Custom strategy using RSI and MACD indicators."""
+    
+    def __init__(self, rsi_period=14, rsi_oversold=30, rsi_overbought=70,
+                 macd_fast=12, macd_slow=26, macd_signal=9):
+        super().__init__()
+        self.rsi_period = rsi_period
+        self.rsi_oversold = rsi_oversold
+        self.rsi_overbought = rsi_overbought
+        self.macd_fast = macd_fast
+        self.macd_slow = macd_slow
+        self.macd_signal = macd_signal
+        
+        self.indicators = TechnicalIndicators()
+    
+    def generate_signals(self, data):
+        """Generate trading signals based on RSI and MACD."""
+        # Calculate indicators
+        rsi = self.indicators.rsi(data['close'], self.rsi_period)
+        macd_line, macd_signal, macd_histogram = self.indicators.macd(
+            data['close'], self.macd_fast, self.macd_slow, self.macd_signal
+        )
+        
+        signals = []
+        
+        for i in range(1, len(data)):
+            signal = None
+            
+            # Buy signal: RSI oversold and MACD bullish crossover
+            if (rsi[i] < self.rsi_oversold and 
+                macd_line[i] > macd_signal[i] and 
+                macd_line[i-1] <= macd_signal[i-1]):
+                signal = {
+                    'direction': 'call',
+                    'confidence': 0.7,
+                    'timestamp': data.index[i],
+                    'entry_price': data['close'][i]
+                }
+            
+            # Sell signal: RSI overbought and MACD bearish crossover
+            elif (rsi[i] > self.rsi_overbought and 
+                  macd_line[i] < macd_signal[i] and 
+                  macd_line[i-1] >= macd_signal[i-1]):
+                signal = {
+                    'direction': 'put',
+                    'confidence': 0.7,
+                    'timestamp': data.index[i],
+                    'entry_price': data['close'][i]
+                }
+            
+            if signal:
+                signals.append(signal)
+        
+        return signals
+
+# Backtest the strategy
+from src.backtesting import BacktestEngine
+
+strategy = RSIMACDStrategy()
+engine = BacktestEngine(initial_balance=10000)
+result = engine.run_backtest(strategy, historical_data)
+
+print(f"Strategy Performance:")
+print(f"Total Return: {result.metrics.total_return:.2%}")
+print(f"Sharpe Ratio: {result.metrics.sharpe_ratio:.2f}")
+print(f"Max Drawdown: {result.metrics.max_drawdown:.2%}")
+```
+
+### Telegram Bot Integration
+
+```python
+from src.bot import TelegramBot
+from telegram.ext import CommandHandler, MessageHandler, Filters
+
+class CustomTelegramBot(TelegramBot):
+    """Extended Telegram bot with custom commands."""
+    
+    def __init__(self, token, trade_manager):
+        super().__init__(token)
+        self.trade_manager = trade_manager
+        
+        # Add custom handlers
+        self.add_handler(CommandHandler('portfolio', self.portfolio_command))
+        self.add_handler(CommandHandler('analyze', self.analyze_command))
+    
+    async def portfolio_command(self, update, context):
+        """Show portfolio performance."""
+        user_id = update.effective_user.id
+        
+        # Get portfolio data
+        portfolio = await self.trade_manager.get_portfolio_summary()
+        
+        message = f"📊 **Portfolio Summary**\n\n"
+        message += f"💰 Balance: ${portfolio['balance']:.2f}\n"
+        message += f"📈 Total P&L: ${portfolio['total_pnl']:.2f}\n"
+        message += f"📊 Win Rate: {portfolio['win_rate']:.1%}\n"
+        message += f"🎯 Total Trades: {portfolio['total_trades']}\n"
+        message += f"⚡ Active Trades: {portfolio['active_trades']}\n"
+        
+        await update.message.reply_text(message, parse_mode='Markdown')
+    
+    async def analyze_command(self, update, context):
+        """Analyze a specific symbol."""
+        if not context.args:
+            await update.message.reply_text("Please specify a symbol: /analyze EURUSD")
+            return
+        
+        symbol = context.args[0].upper()
+        
+        # Get analysis
+        analysis = await self.trade_manager.analyze_symbol(symbol)
+        
+        message = f"🔍 **Analysis for {symbol}**\n\n"
+        message += f"📊 Current Price: {analysis['current_price']:.5f}\n"
+        message += f"📈 Trend: {analysis['trend']}\n"
+        message += f"🎯 Signal: {analysis['signal']} ({analysis['confidence']:.1%})\n"
+        message += f"📉 RSI: {analysis['rsi']:.1f}\n"
+        message += f"📊 MACD: {analysis['macd_signal']}\n"
+        
+        await update.message.reply_text(message, parse_mode='Markdown')
+
+# Initialize and run bot
+bot = CustomTelegramBot(token="YOUR_BOT_TOKEN", trade_manager=trade_manager)
+bot.run()
+```
+
+## Deployment
+
+### Docker Deployment
+
+#### Single Container
+
+```bash
+# Build the image
+docker build -t optionsbot:latest .
+
+# Run the container
+docker run -d \
+  --name optionsbot \
+  -p 8000:8000 \
+  -v $(pwd)/data:/app/data \
+  -v $(pwd)/logs:/app/logs \
+  -v $(pwd)/config:/app/config \
+  --env-file .env \
+  optionsbot:latest
+```
+
+#### Docker Compose (Recommended)
+
+```yaml
+# docker-compose.yml
+version: '3.8'
+
+services:
+  optionsbot:
+    build: .
+    container_name: optionsbot-app
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: optionsbot-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
+```
+
+```bash
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f optionsbot
+
+# Stop all services
+docker-compose down
+```
+
+#### Production Deployment with Monitoring
+
+```bash
+# Start with monitoring stack
+docker-compose --profile monitoring up -d
+
+# Access services:
+# - OptionsBot: http://localhost:8000
+# - Grafana: http://localhost:3000 (admin/admin)
+# - Prometheus: http://localhost:9090
+```
+
+### Kubernetes Deployment
+
+```yaml
+# k8s/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: optionsbot
+  labels:
+    app: optionsbot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: optionsbot
+  template:
+    metadata:
+      labels:
+        app: optionsbot
+    spec:
+      containers:
+      - name: optionsbot
+        image: optionsbot:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: REDIS_URL
+          value: "redis://redis-service:6379/0"
+        volumeMounts:
+        - name: config-volume
+          mountPath: /app/config
+        - name: data-volume
+          mountPath: /app/data
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+      volumes:
+      - name: config-volume
+        configMap:
+          name: optionsbot-config
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: optionsbot-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: optionsbot-service
+spec:
+  selector:
+    app: optionsbot
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8000
+  type: LoadBalancer
+```
+
+### Cloud Deployment
+
+#### AWS ECS
+
+```json
+{
+  "family": "optionsbot",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::account:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "optionsbot",
+      "image": "your-account.dkr.ecr.region.amazonaws.com/optionsbot:latest",
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "REDIS_URL",
+          "value": "redis://elasticache-endpoint:6379/0"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/optionsbot",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+```
+
+#### Google Cloud Run
+
+```yaml
+# cloudrun.yaml
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: optionsbot
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/memory: "2Gi"
+        run.googleapis.com/cpu: "1000m"
+    spec:
+      containers:
+      - image: gcr.io/your-project/optionsbot:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: REDIS_URL
+          value: "redis://redis-ip:6379/0"
+        resources:
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+```
+
+## Performance & Analytics
+
+### Performance Metrics
+
+OptionsBot tracks comprehensive performance metrics:
+
+#### Return Metrics
+- **Total Return**: Overall portfolio return
+- **Annualized Return**: Return adjusted for time period
+- **Excess Return**: Return above risk-free rate
+- **Geometric Mean**: Compound average return
+- **Arithmetic Mean**: Simple average return
+
+#### Risk Metrics
+- **Volatility**: Standard deviation of returns
+- **Maximum Drawdown**: Largest peak-to-trough decline
+- **Value at Risk (VaR)**: Potential loss at confidence level
+- **Conditional VaR**: Expected loss beyond VaR
+- **Ulcer Index**: Drawdown-based risk measure
+
+#### Risk-Adjusted Ratios
+- **Sharpe Ratio**: Excess return per unit of volatility
+- **Sortino Ratio**: Excess return per unit of downside risk
+- **Calmar Ratio**: Annual return divided by maximum drawdown
+- **Information Ratio**: Excess return per unit of tracking error
+- **Treynor Ratio**: Excess return per unit of systematic risk
+
+### Analytics Dashboard
+
+Access the Grafana dashboard at `http://localhost:3000` to view:
+
+- Real-time P&L charts
+- Trade distribution analysis
+- Risk metrics monitoring
+- Model performance tracking
+- System health metrics
+
+### Custom Analytics
+
+```python
+from src.backtesting import PerformanceAnalyzer
+from src.utils import PerformanceTracker
+
+# Initialize performance analyzer
+analyzer = PerformanceAnalyzer()
+
+# Analyze backtest results
+analysis = analyzer.analyze_result(backtest_result)
+
+# Print comprehensive report
+report = analyzer.generate_comprehensive_report(backtest_result)
+print(report)
+
+# Create performance plots
+figures = analyzer.create_performance_plots(
+    backtest_result,
+    save_path="plots/performance"
+)
+
+# Track live performance
+tracker = PerformanceTracker()
+tracker.add_trade(trade_data)
+metrics = tracker.calculate_metrics()
+
+print(f"Current Sharpe Ratio: {metrics.sharpe_ratio:.2f}")
+print(f"Current Drawdown: {metrics.current_drawdown:.2%}")
+```
+
+## Security
+
+### API Security
+
+- **Authentication**: JWT tokens with expiration
+- **Rate Limiting**: Configurable request limits
+- **Input Validation**: Comprehensive parameter validation
+- **HTTPS Only**: Encrypted communication
+
+### Data Security
+
+- **Encryption**: Sensitive data encrypted at rest
+- **Key Rotation**: Automatic key rotation
+- **Audit Logging**: Complete audit trail
+- **Access Control**: Role-based permissions
+
+### Best Practices
+
+1. **Environment Variables**: Store secrets in environment variables
+2. **Regular Updates**: Keep dependencies updated
+3. **Monitoring**: Monitor for suspicious activity
+4. **Backups**: Regular data backups
+5. **Testing**: Security testing in CI/CD pipeline
+
+### Configuration Security
+
+```yaml
+# config/security.yaml
+security:
+  api_key_rotation: 86400  # 24 hours
+  max_login_attempts: 3
+  lockout_duration: 3600   # 1 hour
+  encrypt_sensitive_data: true
+  audit_log: true
+  audit_retention_days: 365
+```
+
+## Troubleshooting
+
+### Common Issues
+
+#### 1. Model Loading Errors
+
+**Problem**: Models fail to load on startup
+
+**Solution**:
+```bash
+# Check model files exist
+ls -la models/
+
+# Verify model format
+python -c "import joblib; print(joblib.load('models/lstm_model.pkl'))"
+
+# Retrain models if corrupted
+python -m src.models.model_trainer --retrain-all
+```
+
+#### 2. API Connection Issues
+
+**Problem**: Cannot connect to Pocket Option API
+
+**Solution**:
+```bash
+# Check credentials
+echo $POCKET_OPTION_EMAIL
+echo $POCKET_OPTION_PASSWORD
+
+# Test connection
+python -c "from src.trading import PocketOptionAPI; api = PocketOptionAPI(); print(api.test_connection())"
+
+# Check network connectivity
+curl -I https://pocket-option.com
+```
+
+#### 3. Data Collection Failures
+
+**Problem**: Market data not updating
+
+**Solution**:
+```bash
+# Check API keys
+echo $BINANCE_API_KEY
+echo $ALPHA_VANTAGE_API_KEY
+
+# Test data sources
+python -m src.data.market_data --test-sources
+
+# Check rate limits
+grep "rate limit" logs/optionsbot.log
+```
+
+#### 4. Memory Issues
+
+**Problem**: High memory usage or out of memory errors
+
+**Solution**:
+```bash
+# Monitor memory usage
+docker stats optionsbot
+
+# Reduce model complexity
+# Edit config/config.yaml:
+models:
+  lstm:
+    hidden_units: 25  # Reduce from 50
+    sequence_length: 30  # Reduce from 60
+
+# Increase container memory
+docker run --memory=4g optionsbot
+```
+
+#### 5. Performance Issues
+
+**Problem**: Slow signal generation or trade execution
+
+**Solution**:
+```bash
+# Enable profiling
+export ENABLE_PROFILING=true
+python main.py
+
+# Check database performance
+redis-cli --latency
+
+# Optimize configuration
+# Reduce update frequency in config.yaml
+data:
+  update_interval: 120  # Increase from 60 seconds
+```
+
+### Debugging
+
+#### Enable Debug Logging
+
+```bash
+# Set environment variable
+export LOG_LEVEL=DEBUG
+
+# Or in config.yaml
+logging:
+  level: DEBUG
+  console:
+    level: DEBUG
+```
+
+#### Performance Profiling
+
+```python
+import cProfile
+import pstats
+
+# Profile signal generation
+pr = cProfile.Profile()
+pr.enable()
+
+# Your code here
+signal = signal_generator.generate_signal(data)
+
+pr.disable()
+stats = pstats.Stats(pr)
+stats.sort_stats('cumulative')
+stats.print_stats(10)
+```
+
+#### Memory Profiling
+
+```python
+from memory_profiler import profile
+
+@profile
+def generate_signals():
+    # Your signal generation code
+    pass
+
+# Run with: python -m memory_profiler your_script.py
+```
+
+### Log Analysis
+
+```bash
+# View recent errors
+grep "ERROR" logs/optionsbot.log | tail -20
+
+# Monitor trade execution
+grep "trade_" logs/optionsbot.log | tail -10
+
+# Check API calls
+grep "API" logs/optionsbot.log | grep -v "DEBUG"
+
+# Monitor performance
+grep "performance" logs/optionsbot.log
+```
+
+## Contributing
+
+### Development Setup
+
+```bash
+# Clone repository
+git clone https://github.com/yourusername/OptionsBot.git
+cd OptionsBot
+
+# Create development environment
+python -m venv venv-dev
+source venv-dev/bin/activate
+
+# Install development dependencies
+pip install -r requirements-dev.txt
+
+# Install pre-commit hooks
+pre-commit install
+
+# Run tests
+pytest
+```
+
+### Code Style
+
+```bash
+# Format code
+black src/
+isort src/
+
+# Lint code
+flake8 src/
+pylint src/
+
+# Type checking
+mypy src/
+```
+
+### Testing
+
+```bash
+# Run all tests
+pytest
+
+# Run with coverage
+pytest --cov=src --cov-report=html
+
+# Run specific test file
+pytest tests/test_models.py
+
+# Run integration tests
+pytest tests/integration/
+```
+
+### Pull Request Process
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Add tests for new functionality
+5. Ensure all tests pass
+6. Update documentation
+7. Commit your changes (`git commit -m 'Add amazing feature'`)
+8. Push to the branch (`git push origin feature/amazing-feature`)
+9. Open a Pull Request
+
+### Code Review Guidelines
+
+- **Functionality**: Does the code work as intended?
+- **Performance**: Is the code efficient?
+- **Security**: Are there any security vulnerabilities?
+- **Testing**: Are there adequate tests?
+- **Documentation**: Is the code well-documented?
+- **Style**: Does the code follow project conventions?
+
+---
+
+## Disclaimer
+
+⚠️ **Important Legal Notice**
+
+This software is provided for educational and research purposes only. Trading financial instruments involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results.
+
+**Key Points:**
+- Always test strategies thoroughly before live trading
+- Start with small amounts and paper trading
+- Understand the risks involved in binary options trading
+- Comply with local financial regulations
+- The developers are not responsible for any financial losses
+
+**Risk Factors:**
+- Market volatility can cause significant losses
+- Technical failures may result in missed opportunities
+- Regulatory changes may affect trading operations
+- Past performance does not guarantee future results
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Support
+
+- 📧 **Email**: support@optionsbot.com
+- 💬 **Telegram**: @OptionsBotSupport
+- 🐛 **Issues**: [GitHub Issues](https://github.com/yourusername/OptionsBot/issues)
+- 📖 **Documentation**: [Wiki](https://github.com/yourusername/OptionsBot/wiki)
+- 💡 **Discussions**: [GitHub Discussions](https://github.com/yourusername/OptionsBot/discussions)
+
+---
+
+<div className="footer">
+  <p>Made with ❤️ by the OptionsBot Team</p>
+  <p>© 2024 OptionsBot. All rights reserved.</p>
+</div>
